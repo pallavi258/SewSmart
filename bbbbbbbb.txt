@@ -1,0 +1,31 @@
+<?php
+include 'connects.php';
+$conn = connectdb();
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $id = $_POST["id"] ?? null;
+    $action = $_POST["action"] ?? '';
+
+    if (!$id || ($action !== "Approve" && $action !== "Reject")) {
+        die("Invalid request.");
+    }
+
+    $newStatus = $action === "Approve" ? "Approved" : "Rejected";
+
+    $stmt = $conn->prepare("UPDATE orders SET order_status = ? WHERE id = ?");
+    $stmt->bind_param("si", $newStatus, $id);
+
+    if ($stmt->execute()) {
+        header("Location: view_all_orders.php");
+        exit();
+    } else {
+        echo "Failed to update order status: " . $stmt->error;
+    }
+
+    $stmt->close();
+} else {
+    echo "Invalid request method.";
+}
+
+$conn->close();
+?>
